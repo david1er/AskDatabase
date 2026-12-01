@@ -1,0 +1,141 @@
+QUICK GUIDE – STARTING ASKDB
+
+1. OPEN THE CODESPACE
+
+Open the AskDB repository in GitHub Codespaces, then go to the project
+directory.
+
+    cd /workspaces/AskDB
+
+2. START THE DATABASE
+
+Start PostgreSQL and pgAdmin using Docker Compose.
+
+    docker compose up -d
+
+Check that the containers are running.
+
+    docker ps
+
+Check that PostgreSQL is accepting connections.
+
+    docker exec -it askdb_postgres pg_isready
+
+3. CONNECT TO THE DATABASE USING THE POSTGRESQL EXTENSION
+
+In VS Code: - Open the Database / PostgreSQL icon in the sidebar. -
+Select the connection named “AskDB PostgreSQL”. - If necessary, press
+Ctrl + Shift + P and run “PostgreSQL: Connect”. - Expand: askdb_demo >
+public > Tables.
+
+Connection settings: Host : localhost Port : 5432 Database : askdb_demo
+User : askdb_user Password : Value of POSTGRES_PASSWORD in the .env file
+
+Never publish the .env file or share its passwords.
+
+4. VIEW AND MANAGE DATABASE DATA
+
+In the SQL editor provided by the PostgreSQL extension, run the
+following queries.
+
+List tables in the public schema:
+
+    SELECT table_name
+    FROM information_schema.tables
+    WHERE table_schema = 'public'
+    ORDER BY table_name;
+
+View users:
+
+    SELECT * FROM users;
+
+View products:
+
+    SELECT * FROM products;
+
+View orders:
+
+    SELECT * FROM orders;
+
+Count orders:
+
+    SELECT COUNT(*) AS total_orders
+    FROM orders;
+
+Count orders per user:
+
+    SELECT u.full_name, COUNT(o.id) AS total_orders
+    FROM users u
+    LEFT JOIN orders o ON o.user_id = u.id
+    GROUP BY u.id, u.full_name
+    ORDER BY total_orders DESC;
+
+5. ACCESS POSTGRESQL FROM THE TERMINAL
+
+Open a SQL session directly inside the PostgreSQL container.
+
+    docker exec -it askdb_postgres psql -U askdb_user -d askdb_demo
+
+Useful psql commands:
+
+    \l          -- list databases
+    \dt         -- list tables
+    \d users    -- show the structure of the users table
+    \q          -- quit psql
+
+6. START ASKDB STUDIO
+
+Start the AskDB Studio web interface.
+
+    pnpm exec askdb studio --schema askdb --host 0.0.0.0 --port 5556
+
+In the Codespaces Ports tab, open port 5556.
+
+Keep the Studio terminal running while you use the interface.
+
+7. TEST ASKDB WITH NATURAL LANGUAGE
+
+Ask AskDB to generate an SQL query from a natural-language question.
+
+    pnpm exec askdb ask --schema askdb/schema.json --question "How many orders are there?"
+
+8. REFRESH THE SCHEMA AFTER DATABASE CHANGES
+
+After creating or modifying tables or columns, run introspection again.
+
+    pnpm exec askdb introspect -v
+
+The askdb/schema.json file will be refreshed using the database schema.
+
+9. BACK UP THE DATABASE
+
+Create an SQL backup in the current directory.
+
+    docker exec askdb_postgres pg_dump -U askdb_user -d askdb_demo > askdb_backup.sql
+
+Restore this backup into an existing database (this may modify existing
+data).
+
+    cat askdb_backup.sql | docker exec -i askdb_postgres psql -U askdb_user -d askdb_demo
+
+Store backups securely. Do not publish them if they contain sensitive
+data.
+
+10. USUAL STARTUP SEQUENCE
+
+    1. Open the Codespace.
+    2. Run: cd /workspaces/AskDB
+    3. Run: docker compose up -d
+    4. Check PostgreSQL with pg_isready.
+    5. Open the PostgreSQL connection in VS Code.
+    6. Start AskDB Studio on port 5556.
+    7. Test AskDB with a natural-language question.
+
+NOTES
+
+-   You do not need to run pnpm install every time you start the
+    project.
+-   Run pnpm install only if dependencies are missing or have changed.
+-   Do not run docker compose down -v: this can delete persistent
+    volumes and database data.
+-   Keep passwords and API keys in the .env file or Codespaces secrets.

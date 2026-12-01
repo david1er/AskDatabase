@@ -1,0 +1,88 @@
+GUIDE RAPIDE – SAUVEGARDER ET RESTAURER LA BASE ASKDB
+
+1. CRÉER UNE SAUVEGARDE
+
+Dans le terminal du Codespace, ouvrir le dossier du projet :
+
+    cd /workspaces/AskDB
+
+Créer un dossier pour les sauvegardes :
+
+    mkdir -p backups
+
+Créer une sauvegarde SQL :
+
+    docker exec askdb_postgres pg_dump -U askdb_user -d askdb_demo > backups/askdb_backup.sql
+
+Cette sauvegarde contient la structure des tables et leurs données.
+
+2. RETROUVER LA SAUVEGARDE
+
+Afficher les fichiers de sauvegarde :
+
+    ls -lh backups/
+
+Le fichier se trouve ici :
+
+    /workspaces/AskDB/backups/askdb_backup.sql
+
+Dans l’explorateur de fichiers de VS Code, ouvrir le dossier AskDB puis
+le dossier backups. Tu peux télécharger le fichier sur ton ordinateur
+avec le menu contextuel du fichier (Download), selon l’interface
+Codespaces.
+
+IMPORTANT : une sauvegarde conservée uniquement dans le Codespace n’est
+pas une copie externe. Télécharge-la régulièrement sur ton ordinateur ou
+conserve-la dans un autre emplacement sécurisé.
+
+3. CRÉER UNE SAUVEGARDE AVEC LA DATE
+
+Pour éviter d’écraser la sauvegarde précédente :
+
+    docker exec askdb_postgres pg_dump -U askdb_user -d askdb_demo > "backups/askdb_$(date +%Y-%m-%d_%H-%M).sql"
+
+4. RESTAURER UNE SAUVEGARDE
+
+Vérifier que PostgreSQL fonctionne :
+
+    docker compose up -d
+
+Restaurer le fichier dans la base askdb_demo :
+
+    cat backups/askdb_backup.sql | docker exec -i askdb_postgres psql -U askdb_user -d askdb_demo
+
+Cette restauration exécute le contenu SQL du fichier dans la base
+ciblée. Elle peut modifier ou remplacer des objets et des données
+existants selon le contenu de la sauvegarde. Vérifie la base cible avant
+de lancer la commande.
+
+5. VÉRIFIER APRÈS RESTAURATION
+
+Ouvrir une session PostgreSQL :
+
+    docker exec -it askdb_postgres psql -U askdb_user -d askdb_demo
+
+Lister les tables :
+
+    \dt
+
+Consulter les données :
+
+    SELECT * FROM users;
+    SELECT * FROM products;
+    SELECT * FROM orders;
+    SELECT * FROM order_items;
+
+Quitter PostgreSQL :
+
+    \q
+
+À RETENIR
+
+-   Sauvegarder : utiliser pg_dump.
+-   Retrouver : consulter le dossier backups/.
+-   Restaurer : utiliser psql.
+-   Garder une copie de la sauvegarde hors du Codespace.
+-   Ne jamais supprimer les volumes Docker pour effectuer une
+    sauvegarde.
+-   Ne pas partager une sauvegarde contenant des données sensibles.

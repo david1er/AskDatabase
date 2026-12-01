@@ -5,6 +5,29 @@ import { defineConfig, env, type AskDbConfig } from "@askdb/config";
 // Use `env("VAR")` for every value read from the environment; `@askdb/config` applies defaults
 // for optional fields (see its `defaults.ts`).
 export default defineConfig({
+
+ai: {
+  // Google Gemini
+  provider: "google",
+
+  providerConfig: {
+    google: {
+      apiKey: env("GOOGLE_GENERATIVE_AI_API_KEY"),
+    },
+  },
+
+  // LLM for Natural Language to SQL
+  language: {
+    model: env("GOOGLE_AI_MODEL") ?? "gemini-2.0-flash",
+  },
+
+  // Gemini embeddings
+  embedding: {
+    model: env("GOOGLE_AI_EMBEDDING_MODEL") ?? "gemini-embedding-001",
+  },
+},
+
+  /* Config pour Open AI
   ai: {
     // openai | azure | foundry | anthropic | google | gateway — the default provider for both sections below
     provider: "openai",
@@ -26,7 +49,7 @@ export default defineConfig({
       // Optional: a vector size to request. Unset, AskDB uses the width the model returns.
       dimensions: env("ASKDB_RAG_EMBEDDER_DIMENSIONS"),
     },
-  },
+  }, */
 
   introspection: {
     // postgres | prisma | mysql | sqlite | sqlserver

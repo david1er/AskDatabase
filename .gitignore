@@ -36,3 +36,4 @@ askdb-*/
 .agents/skills/commit/
 .claude/skills/docs-site
 .claude/skills/commit
+.env
