@@ -1,0 +1,97 @@
+ASKDB QUICK GUIDE – CHANGING AI API KEYS AND PROVIDERS
+
+1. CHANGE YOUR GOOGLE GEMINI API KEY
+
+If you want to keep using Gemini but replace the API key:
+
+1.  Open your GitHub repository.
+2.  Go to Settings.
+3.  Open Secrets and variables > Codespaces.
+4.  Update the secret GOOGLE_GENERATIVE_AI_API_KEY.
+5.  Restart your Codespace so the updated secret is available.
+
+No change to askdb.config.ts is needed if you continue using Gemini.
+
+2. SWITCH FROM GEMINI TO OPENAI
+
+Create an OpenAI API key: https://platform.openai.com/api-keys
+
+In GitHub > Settings > Secrets and variables > Codespaces, add:
+OPENAI_API_KEY = your_api_key OPENAI_MODEL = gpt-4o-mini
+
+Do not put the real API key directly in source code or commit it to
+GitHub.
+
+3. UPDATE askdb.config.ts
+
+Example configuration: OpenAI for language generation and Google for
+embeddings.
+
+    ai: {
+      provider: "openai",
+      providerConfig: {
+        openai: {
+          apiKey: env("OPENAI_API_KEY"),
+        },
+        google: {
+          apiKey: env("GOOGLE_GENERATIVE_AI_API_KEY"),
+        },
+      },
+      language: {
+        model: env("OPENAI_MODEL") ?? "gpt-4o-mini",
+      },
+      embedding: {
+        provider: "google",
+        model: env("GOOGLE_AI_EMBEDDING_MODEL") ?? "gemini-embedding-001",
+      },
+    },
+
+This uses OpenAI for understanding questions and generating SQL, while
+Google Gemini remains responsible for embeddings.
+
+IMPORTANT: The exact configuration shape and model availability depend
+on the installed AskDB version and its AI SDK/provider support. Check
+the project’s configuration schema and installed provider packages
+before applying this example. Do not assume every model name is
+currently available.
+
+4. TEST THE CONFIGURATION
+
+After updating secrets and configuration, run:
+
+    pnpm exec askdb ask --schema askdb/schema.json --question "How many orders are there?"
+
+Check that the generated SQL is correct.
+
+5. OTHER POSSIBLE PROVIDERS
+
+Depending on the installed AskDB version and supported AI SDK providers,
+possible providers may include: - Google Gemini - OpenAI - Anthropic
+Claude - Azure OpenAI - Vercel AI Gateway
+
+Before switching, verify the provider name, required environment
+variables, model identifier, and embedding support in the project’s
+documentation/configuration.
+
+6. SECURITY REMINDERS
+
+-   Store API keys in GitHub Codespaces secrets or an untracked local
+    .env file.
+-   Never commit API keys to GitHub.
+-   Keep .env in .gitignore.
+-   Do not paste API keys into chat, screenshots, or public
+    repositories.
+-   Changing the AI provider does not delete PostgreSQL data or Docker
+    volumes.
+
+7. QUICK SUMMARY
+
+Change Gemini key only: Update GOOGLE_GENERATIVE_AI_API_KEY in
+Codespaces secrets.
+
+Switch language model provider: Add the provider’s API key as a
+Codespaces secret. Update askdb.config.ts. Restart the Codespace if
+secrets changed. Test with askdb ask.
+
+Keep embeddings configuration separate from language model configuration
+when using different providers.
