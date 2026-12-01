@@ -139,3 +139,14 @@ NOTES
 -   Do not run docker compose down -v: this can delete persistent
     volumes and database data.
 -   Keep passwords and API keys in the .env file or Codespaces secrets.
+
+
+Creer un push sur github
+gh auth login
+sélectionne :
+1. GitHub.com
+2. HTTPS
+3. Yes pour authentifier Git avec tes identifiants GitHub.
+First copy your one-time code: B03C-6B3B
+Press Enter to open https://github.com/login/device in your browser... 
+✓ Authentication complete.
