@@ -65,7 +65,7 @@
   "devDependencies": {
     "@types/mssql": "^12.3.0",
     "mssql": "^12.7.13",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "vitest": "^5.0.5"
   }
 }
